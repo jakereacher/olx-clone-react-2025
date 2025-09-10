@@ -1,30 +1,22 @@
-import React, { createContext, useContext, useEffect, useState } from "react"
-import { auth } from "../config/firebase"
-import { onAuthStateChanged } from "firebase/auth"
+import React, { createContext, useContext, useState } from "react";
 
-const UserContext = createContext()
-
-export const useUser = () => {
-   return useContext(UserContext)
-}
+const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
-    const [user, setUser] = useState(null)
-    const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState(null);
 
+  // Used after AuthService signIn/signUp
+  const login = (userObj) => {
+    setUser(userObj);
+  };
 
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            setUser(user);
-            setLoading(false)
-        })
+  const logout = () => setUser(null);
 
-        return () => unsubscribe();
-    }, [])
+  return (
+    <UserContext.Provider value={{ user, login, logout }}>
+      {children}
+    </UserContext.Provider>
+  );
+};
 
-    return (
-        <UserContext.Provider value={{ user, setUser }}>
-            {!loading && children}
-        </UserContext.Provider>
-    )
-}
+export const useUser = () => useContext(UserContext);

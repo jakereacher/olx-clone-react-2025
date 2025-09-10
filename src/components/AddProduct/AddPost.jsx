@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import InputField from "./InputField";
 import { toast } from "react-toastify";
-import { uploadProduct } from "../../services/SellProductService";
 import { useUser } from "../../context/UserContext";
 import { useNavigate } from "react-router-dom";
+import { useProducts } from "../../context/ProductContext";
 
 const AddPost = () => {
   const { user } = useUser();
+  const { addProduct } = useProducts();
+
   const navigate = useNavigate();
   const inputStyle =
     "border mt-1 border-gray-500 rounded-md p-2 py-[12px] text-black w-full focus:border-black focus:outline-none";
@@ -121,27 +123,27 @@ const AddPost = () => {
       return;
     }
 
+    // Remove firebase/service logic --->
     const productData = {
       ...formData,
       userId: user?.uid,
       userName: user?.displayName || user?.email || "Unknown User",
       createdAt: new Date(),
+      images: filteredImages, // store File objects in memory
     };
-    const result = await uploadProduct(productData, filteredImages);
-    if (result.success) {
-      toast.success("Product uploaded successfully");
-      navigate("/");
-      setFormData({
-        productName: "",
-        price: "",
-        phone: "",
-        location: "",
-        description: "",
-      });
-      setImages([]);
-    } else {
-      toast.error("Error uploading product:", result.message);
-    }
+    addProduct(productData); // <-- ADD to context!
+
+    toast.success("Product uploaded successfully");
+    navigate("/");
+    setFormData({
+      productName: "",
+      price: "",
+      phone: "",
+      location: "",
+      description: "",
+    });
+    setImages([]);
+    // <--- End of change
   };
 
   return (

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { signIn, signUp, google } from "../services/AuthService";
+import { signIn, signUp } from "../services/AuthService";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { MdClose } from "react-icons/md";
-import { FaGoogle } from "react-icons/fa";
+import { useUser } from "../context/UserContext";
 
 const Login = ({ setIsLoginOpen }) => {
   const [signState, setSignState] = useState("Log In");
@@ -11,6 +11,7 @@ const Login = ({ setIsLoginOpen }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
+  const { login } = useUser();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,9 +23,11 @@ const Login = ({ setIsLoginOpen }) => {
 
     try {
       if (signState === "Log In") {
-        await signIn({ email, password });
+        const user = await signIn({ email, password });
+        if (user) login(user); // set context user!
       } else {
-        await signUp({ name, email, password });
+        const user = await signUp({ name, email, password });
+        if (user) login(user); // set context user!
       }
       setName("");
       setEmail("");
@@ -33,11 +36,6 @@ const Login = ({ setIsLoginOpen }) => {
     } catch (error) {
       toast.error(error.message || "Something went wrong");
     }
-  };
-
-  const signUpWithGoogle = async () => {
-    await google();
-    setIsLoginOpen(false);
   };
 
   return (
@@ -97,16 +95,6 @@ const Login = ({ setIsLoginOpen }) => {
             )}
           </div>
         </form>
-
-        <div className="flex flex-col items-center gap-2">
-          <p>or</p>
-          <button
-            onClick={signUpWithGoogle}
-            className="flex items-center gap-4 justify-center w-full border-2 border-black p-2 rounded-md hover:border-green-700 hover:text-green-700"
-          >
-            <FaGoogle className="text-2xl " /> Continue with Google
-          </button>
-        </div>
       </div>
     </div>
   );
